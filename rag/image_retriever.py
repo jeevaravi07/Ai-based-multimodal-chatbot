@@ -1,19 +1,16 @@
 import numpy as np
-from PIL import Image
+from PIL 
 import joblib
 from sklearn.ensemble import RandomForestClassifier
-import config
+import config import Image
 
 _THUMB_SIZE = (64, 64)
-
 
 def _load_gray(image_path: str) -> np.ndarray:
     return np.asarray(Image.open(image_path).convert("L").resize(_THUMB_SIZE), dtype=np.float32) / 255.0
 
-
 def _load_rgb(image_path: str) -> np.ndarray:
     return np.asarray(Image.open(image_path).convert("RGB").resize(_THUMB_SIZE), dtype=np.float32) / 255.0
-
 
 def encode_image(image_path: str) -> np.ndarray:
     """512-dim handcrafted descriptor using histograms, Sobel edges and thumbnail."""
@@ -40,14 +37,12 @@ def encode_image(image_path: str) -> np.ndarray:
 
     return vec.astype(np.float32)
 
-
 def train_modality_classifier(image_paths: list, modalities: list) -> RandomForestClassifier:
     X = np.stack([encode_image(p) for p in image_paths])
     clf = RandomForestClassifier(n_estimators=200, random_state=42, class_weight="balanced")
     clf.fit(X, modalities)
     joblib.dump(clf, config.MODALITY_CLASSIFIER_PATH)
     return clf
-
 
 def load_modality_classifier() -> RandomForestClassifier:
     return joblib.load(config.MODALITY_CLASSIFIER_PATH)
