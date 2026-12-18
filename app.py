@@ -1,34 +1,16 @@
-"""
-Flask front end for Medical_RAG_Chatbot.
-
-One chat box, three ways to use it:
-  - Type symptoms only        -> symptom checker panel (disease + precautions)
-                                   AND the closest matching case reports
-  - Upload an image only       -> predicted scan type + closest matching case reports
-  - Upload an image + symptoms -> all of the above, together
-
-No LLM, no API key -- everything here runs against the locally trained
-FAISS indices and classifiers built by scripts/build_index.py.
-"""
 import os
 import uuid
-
 from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
-
 import config
 from rag import retriever, symptom_checker
-
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  
-
-
 def _allowed_file(filename: str) -> bool:
     return (
         "." in filename
         and filename.rsplit(".", 1)[1].lower() in config.ALLOWED_IMAGE_EXTENSIONS
     )
-
 
 def _indices_ready() -> bool:
     return os.path.exists(config.TEXT_FAISS_INDEX) and os.path.exists(config.IMAGE_FAISS_INDEX)
@@ -37,7 +19,6 @@ def _indices_ready() -> bool:
 @app.route("/")
 def index():
     return render_template("index.html", ready=_indices_ready())
-
 
 @app.route("/chat", methods=["POST"])
 def chat():
